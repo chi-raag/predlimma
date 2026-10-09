@@ -19,8 +19,13 @@ test_that("matches the Python implementation when the guard drops the trend", {
 
 test_that("matches the Python implementation with every feature assisted", {
   d <- read_fixture()
-  fit <- pred_limma(d$y, d$predictions, d$design, coef = "disease")
+  fit <- pred_limma(d$y, d$predictions, d$design, coef = "disease", select = FALSE)
   expect_matches_python(fit, read_expected("expected_all_assisted.csv"))
+})
+
+test_that("predictability is required unless selection is switched off", {
+  d <- read_fixture()
+  expect_error(pred_limma(d$y, d$predictions, d$design), "predictability")
 })
 
 test_that("with no feature assisted it reproduces limma's moderated t", {
@@ -83,9 +88,12 @@ test_that("inputs are checked", {
   d <- read_fixture()
   unnamed <- d$y
   dimnames(unnamed) <- NULL
-  expect_error(pred_limma(unnamed, d$predictions, d$design), "matched by name")
   expect_error(
-    pred_limma(d$y, d$predictions, d$design, coef = "sex"),
+    pred_limma(unnamed, d$predictions, d$design, select = FALSE),
+    "matched by name"
+  )
+  expect_error(
+    pred_limma(d$y, d$predictions, d$design, coef = "sex", select = FALSE),
     "coef"
   )
   expect_error(
@@ -93,7 +101,7 @@ test_that("inputs are checked", {
     "predictability"
   )
   expect_error(
-    pred_limma(d$y[, 1:4], d$predictions, d$design),
+    pred_limma(d$y[, 1:4], d$predictions, d$design, select = FALSE),
     "measured samples"
   )
 })

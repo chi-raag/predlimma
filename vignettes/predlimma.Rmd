@@ -93,6 +93,25 @@ head(fit[order(fit$p.value), c(
 Predictions are used only where predictability exceeds the variance break-even
 `1 / (n - p - 1)`; other metabolites get the measured-only limma model.
 
+## Where predictability scores come from
+
+`predictability` is required: it decides which features use their
+predictions. Compute it once, in the cohort where the predictor was trained,
+and never from the cohort being tested.
+
+1. Obtain out-of-fold predictions for the training cohort. Use
+   cross-validation with the same learner and preprocessing, so that no
+   sample's prediction comes from a model that saw its outcome.
+2. Pass the outcomes, these out-of-fold predictions and the training cohort's
+   design to `partial_r2()`. The design should include its own disease and
+   covariate columns.
+
+Scores computed this way describe the source cohort. When predictions carry
+over poorly to a new cohort, the gain shrinks. Different populations, sample
+processing or assay platforms can cause this, but calibration is unaffected.
+`select = FALSE` assists every feature without scores, which costs power where
+predictions are uninformative.
+
 ```{r threshold}
 c(threshold = attr(fit, "threshold"), assisted = sum(fit$assisted))
 ```

@@ -26,14 +26,15 @@
 #' @param design Numeric design matrix for all samples. Its rows are named as
 #'   the columns of `predictions`, and it includes an intercept column.
 #' @param coef Column of `design` to test, by name or position.
-#' @param predictability Optional numeric vector of each feature's
-#'   predictability in \[0, 1\], named by feature or in the row order of `y`.
-#'   Ideally this is the squared partial correlation of outcome and
-#'   out-of-fold prediction given the design in the source cohort
-#'   ([partial_r2()]). If `NULL`, every feature is assisted and no trend is
-#'   fitted.
+#' @param predictability Numeric vector of each feature's predictability in
+#'   \[0, 1\], named by feature or in the row order of `y`. Use the squared
+#'   partial correlation of outcome and out-of-fold prediction given the
+#'   design in the source cohort where the predictor was trained
+#'   ([partial_r2()]). Required unless `select = FALSE`.
 #' @param select Use predictions only for features above the break-even
-#'   threshold. Ignored when `predictability` is `NULL`.
+#'   threshold. With `select = FALSE` and no `predictability`, every feature is
+#'   assisted and no trend is fitted; this loses power for features whose
+#'   predictions are uninformative.
 #' @param trend Fit the predictability trend in the prior, subject to
 #'   `min_assisted`.
 #' @param min_assisted Minimum number of assisted features for fitting the
@@ -76,6 +77,14 @@
 pred_limma <- function(y, predictions, design, coef = 2,
                        predictability = NULL, select = TRUE, trend = TRUE,
                        min_assisted = 20, z_cap = 0.95, conf_level = 0.95) {
+  if (is.null(predictability) && select) {
+    cli::cli_abort(c(
+      "{.arg predictability} is required to choose which features to assist.",
+      "i" = "Compute it in the source cohort with {.fn partial_r2} on out-of-fold
+             predictions.",
+      "i" = "Or set {.code select = FALSE} to assist every feature."
+    ))
+  }
   data <- check_inputs(y, predictions, design, coef)
   k <- data$coef
   x <- data$x

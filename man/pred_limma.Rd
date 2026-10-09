@@ -30,15 +30,16 @@ the columns of \code{predictions}, and it includes an intercept column.}
 
 \item{coef}{Column of \code{design} to test, by name or position.}
 
-\item{predictability}{Optional numeric vector of each feature's
-predictability in [0, 1], named by feature or in the row order of \code{y}.
-Ideally this is the squared partial correlation of outcome and
-out-of-fold prediction given the design in the source cohort
-(\code{\link[=partial_r2]{partial_r2()}}). If \code{NULL}, every feature is assisted and no trend is
-fitted.}
+\item{predictability}{Numeric vector of each feature's predictability in
+[0, 1], named by feature or in the row order of \code{y}. Use the squared
+partial correlation of outcome and out-of-fold prediction given the
+design in the source cohort where the predictor was trained
+(\code{\link[=partial_r2]{partial_r2()}}). Required unless \code{select = FALSE}.}
 
 \item{select}{Use predictions only for features above the break-even
-threshold. Ignored when \code{predictability} is \code{NULL}.}
+threshold. With \code{select = FALSE} and no \code{predictability}, every feature is
+assisted and no trend is fitted; this loses power for features whose
+predictions are uninformative.}
 
 \item{trend}{Fit the predictability trend in the prior, subject to
 \code{min_assisted}.}
