@@ -1,0 +1,53 @@
+# predlimma
+
+predlimma runs prediction-assisted, limma-moderated tests for partially
+measured omics cohorts.
+
+Use it when a feature, such as a metabolite, is measured for only some
+participants but an externally trained prediction of it exists for everyone.
+`pred_limma()` tests a design coefficient, usually disease status, for every
+feature:
+
+- **Estimator.** The double-sampling regression estimator: regress the
+  measured outcome on the design and the prediction, then add back the
+  prediction's coefficient estimated in all participants.
+- **Variance moderation.** limma's empirical Bayes moderation of the residual
+  variances, plus a full-cohort term for the population target.
+- **Selective assistance.** Predictions are used only for features whose
+  source-cohort predictability exceeds the variance break-even
+  `1 / (n - p - 1)`. Other features get limma's measured-only test.
+- **Predictability-aware prior.** The prior's log scale trends with
+  predictability when enough features are assisted.
+
+`variance_ratio_diagnostic()` checks, before testing, whether unequal
+case/control variances threaten pooled-variance tests (limma included).
+
+The package is under development, alongside a methods paper.
+
+## Installation
+
+From a local copy of this repository:
+
+``` r
+# install.packages("pak")
+pak::local_install("rpkg/predlimma")
+```
+
+limma comes from Bioconductor; pak resolves it automatically.
+
+## Example
+
+``` r
+library(predlimma)
+fit <- pred_limma(
+  y,              # features x measured samples (named)
+  predictions,    # features x all samples (named)
+  design,         # all samples x design columns (named rows)
+  coef = "disease",
+  predictability = z  # source-cohort squared partial correlations, see partial_r2()
+)
+head(fit[order(fit$p.value), ])
+variance_ratio_diagnostic(y, design[colnames(y), ], coef = "disease")
+```
+
+See `vignette("predlimma")` for a worked example.

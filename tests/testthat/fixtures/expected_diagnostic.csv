@@ -1,0 +1,2 @@
+n_case,n_control,variance_ratio_case_over_control,pooled_variance_understatement,warning
+12,28,3.8226957239771608,1.6377157799353705,True

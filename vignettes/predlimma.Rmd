@@ -1,0 +1,135 @@
+---
+title: "Getting started with predlimma"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with predlimma}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+In many cohorts an expensive measurement, such as fecal metabolomics, is
+available for only some participants. A cheaper one, such as the microbiome,
+is available for everyone. A model trained in another cohort can predict the
+expensive measurement from the cheap one. `pred_limma()` uses those
+predictions to test differences between groups more efficiently. It keeps
+false discovery rates at the level of an ordinary limma analysis of the
+measured participants.
+
+```{r setup}
+library(predlimma)
+```
+
+## Simulated example
+
+The simulation has 200 participants (half cases), an age covariate and 150
+metabolites. A prediction is available for everyone; it captures part of each
+metabolite's variation, more for some metabolites than others. Twenty
+metabolites differ between groups. Only 30 participants have measured
+metabolites.
+
+```{r simulate}
+set.seed(2026)
+n_total <- 200
+n_features <- 150
+ids <- sprintf("p%03d", seq_len(n_total))
+features <- sprintf("met%03d", seq_len(n_features))
+disease <- rep(0:1, length.out = n_total)
+age <- rnorm(n_total)
+design <- cbind(intercept = 1, disease = disease, age = age)
+rownames(design) <- ids
+
+rho <- rep(c(0, 0.25, 0.5, 0.75), length.out = n_features)
+effect <- ifelse(seq_len(n_features) <= 20, 1, 0)
+simulate <- function(n, disease, age) {
+  latent <- matrix(rnorm(n_features * n), n_features)
+  noise <- matrix(rnorm(n_features * n), n_features)
+  outcome <- outer(effect, disease) + outer(rep(0.3, n_features), age) +
+    rho * latent + sqrt(1 - rho^2) * noise
+  prediction <- outer(rep(0.6, n_features), disease) + latent
+  list(outcome = outcome, prediction = prediction)
+}
+target <- simulate(n_total, disease, age)
+dimnames(target$outcome) <- dimnames(target$prediction) <- list(features, ids)
+
+measured <- c(sample(ids[disease == 1], 15), sample(ids[disease == 0], 15))
+y <- target$outcome[, measured]
+```
+
+## Predictability from the source cohort
+
+Prediction assistance pays off only for metabolites that the predictor
+actually predicts, once disease and covariates are accounted for. Measure this
+in the cohort where the predictor was trained, using out-of-fold predictions,
+with `partial_r2()`. A source cohort of 150 participants is simulated here.
+
+```{r source}
+source_disease <- rep(0:1, length.out = 150)
+source_age <- rnorm(150)
+source <- simulate(150, source_disease, source_age)
+z <- partial_r2(
+  source$outcome, source$prediction,
+  cbind(1, source_disease, source_age)
+)
+names(z) <- features
+summary(z)
+```
+
+## Testing
+
+```{r test}
+fit <- pred_limma(y, target$prediction, design,
+  coef = "disease", predictability = z
+)
+head(fit[order(fit$p.value), c(
+  "feature", "estimate", "std.error", "p.value",
+  "adj.p.value", "assisted"
+)])
+```
+
+Predictions are used only where predictability exceeds the variance break-even
+`1 / (n - p - 1)`; other metabolites get the measured-only limma model.
+
+```{r threshold}
+c(threshold = attr(fit, "threshold"), assisted = sum(fit$assisted))
+```
+
+Compare discoveries with ordinary limma on the same 30 participants, at a
+false discovery rate of 10%:
+
+```{r compare}
+limma_fit <- limma::eBayes(limma::lmFit(y, design[measured, ]))
+limma_q <- stats::p.adjust(limma_fit$p.value[, "disease"], "BH")
+truth <- effect != 0
+c(
+  limma_true = sum(limma_q <= 0.1 & truth),
+  limma_false = sum(limma_q <= 0.1 & !truth),
+  predlimma_true = sum(fit$adj.p.value <= 0.1 & truth),
+  predlimma_false = sum(fit$adj.p.value <= 0.1 & !truth)
+)
+```
+
+## Checking for unequal group variances
+
+Every pooled-variance test, limma included, understates uncertainty when the
+smaller measured group is the more variable one. Check this before testing:
+
+```{r diagnostic}
+variance_ratio_diagnostic(y, design[measured, ], coef = "disease")
+```
+
+The `understatement` column is the factor by which a pooled analysis
+understates the variance of the disease contrast. It equals 1 when the
+measured groups have equal sizes, so measuring equal numbers of cases and
+controls protects pooled tests. Values above about 1.1 call for caution.
+
+## Assumptions
+
+* The predictor was trained on other samples and never saw these outcomes.
+* Measured participants are a random subset given the design: inclusion may
+  depend on disease group, but not on the unmeasured outcome.
+* Like limma, the test assumes equal residual variances across samples, given
+  the design and the prediction.

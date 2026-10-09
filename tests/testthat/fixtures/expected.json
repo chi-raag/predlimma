@@ -1,0 +1,24 @@
+{
+  "threshold": 0.05,
+  "scenarios": {
+    "trend": {
+      "assisted": 26,
+      "prior_df": 4.275463224530678
+    },
+    "guard": {
+      "assisted": 5,
+      "prior_df": 4.506151734400441
+    },
+    "all_assisted": {
+      "assisted": 40,
+      "prior_df": 3.787092827232964
+    }
+  },
+  "diagnostic": {
+    "n_case": 12,
+    "n_control": 28,
+    "variance_ratio_case_over_control": 3.822695723977161,
+    "pooled_variance_understatement": 1.6377157799353705,
+    "warning": true
+  }
+}
