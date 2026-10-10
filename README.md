@@ -26,14 +26,13 @@ The package is under development, alongside a methods paper.
 
 ## Installation
 
-From a local copy of this repository:
-
 ``` r
 # install.packages("pak")
-pak::local_install("rpkg/predlimma")
+pak::pak("chi-raag/predlimma")
 ```
 
-limma comes from Bioconductor; pak resolves it automatically.
+pak installs limma from Bioconductor automatically. While the repository is
+private, installing needs a GitHub token with access to it (`GITHUB_PAT`).
 
 ## Example
 

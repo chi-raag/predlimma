@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use predlimma, please cite it as below."
+title: "predlimma: prediction-assisted, limma-moderated tests for partially measured omics"
+type: software
+authors:
+  - family-names: Gohel
+    given-names: Chiraag
+    email: chiraaggohel@email.gwu.edu
+    affiliation: The George Washington University
+version: 0.0.0.9000
+license: MIT
+repository-code: "https://github.com/chi-raag/predlimma"
+keywords:
+  - limma
+  - metabolomics
+  - microbiome
+  - prediction-powered inference
+  - differential abundance

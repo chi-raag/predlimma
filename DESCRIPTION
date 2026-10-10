@@ -11,6 +11,8 @@ Description: Tests the disease coefficient of each feature, such as a
     source-cohort predictability, and a pre-analysis diagnostic for
     unequal group variances.
 License: MIT + file LICENSE
+URL: https://github.com/chi-raag/predlimma
+BugReports: https://github.com/chi-raag/predlimma/issues
 Imports: 
     cli,
     limma,
