@@ -8,6 +8,14 @@
 \description{
 Tests the disease coefficient of each feature, such as a metabolite, when the feature is measured for only part of a cohort and externally trained predictions are available for everyone. Uses the double-sampling regression estimator with limma empirical Bayes variance moderation, selective use of predictions guided by source-cohort predictability, and a pre-analysis diagnostic for unequal group variances.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/chi-raag/predlimma}
+  \item Report bugs at \url{https://github.com/chi-raag/predlimma/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Chiraag Gohel \email{chiraaggohel@email.gwu.edu}
 

@@ -14,9 +14,12 @@
 #'
 #' Predictions are used only for features whose source-cohort predictability
 #' exceeds the variance break-even `1 / (n - p - 1)` ([selection_threshold()]).
-#' Other features get limma's measured-only model. When at least
-#' `min_assisted` features are assisted, the prior's log scale trends linearly
-#' in `log(1 - predictability)`.
+#' Other features get limma's measured-only model. So does a selected feature
+#' whose prediction is constant, or collinear with the design, in the measured
+#' samples: such a prediction carries no information there. This uses the rank
+#' rule of [stats::lm()], and a message reports how many features fall back.
+#' When at least `min_assisted` features are assisted, the prior's log scale
+#' trends linearly in `log(1 - predictability)`.
 #'
 #' @param y Numeric matrix of measured outcomes: features in rows, measured
 #'   samples in columns. Row and column names are required.
@@ -47,11 +50,16 @@
 #'   * `adj.p.value`: Benjamini-Hochberg, with failed tests counted as
 #'     `p = 1`;
 #'   * `conf.low`, `conf.high`;
-#'   * `assisted`;
+#'   * `selected`: predictability above the threshold, or `TRUE` for every
+#'     feature when `select = FALSE`;
+#'   * `assisted`: the prediction was used, that is, the feature was selected
+#'     and its prediction is not constant or collinear with the design in the
+#'     measured samples;
 #'   * `slope`: the fitted prediction coefficient, 0 when not assisted.
 #'
 #'   Attributes record the prior df, the selection threshold, whether the trend
-#'   was fitted, and the sample sizes.
+#'   was fitted, the sample sizes, and the selected features that fell back to
+#'   the measured-only test (`fallback`).
 #'
 #' @seealso [variance_ratio_diagnostic()] checks for unequal case/control
 #'   variances, which make every pooled-variance test (limma included)
@@ -98,13 +106,22 @@ pred_limma <- function(y, predictions, design, coef = 2,
   threshold <- selection_threshold(n, p)
   if (is.null(predictability)) {
     z <- rep(NA_real_, g)
-    assisted <- rep(TRUE, g)
-    fit_trend <- FALSE
+    selected <- rep(TRUE, g)
   } else {
     z <- check_predictability(predictability, rownames(y))
-    assisted <- if (select) z > threshold else rep(TRUE, g)
-    fit_trend <- trend && sum(assisted) >= min_assisted
+    selected <- if (select) z > threshold else rep(TRUE, g)
   }
+  assisted <- selected & fit$usable
+  fallback <- rownames(y)[selected & !assisted]
+  if (length(fallback) > 0) {
+    cli::cli_inform(c(
+      "{length(fallback)} selected feature{?s} use{?s/} the measured-only test.",
+      "i" = "Their predictions are constant, or collinear with the design, in
+             the measured samples."
+    ))
+  }
+  fit_trend <- !is.null(predictability) && trend &&
+    sum(assisted) >= min_assisted
   slope <- ifelse(assisted, fit$slope, 0)
   estimate <- ifelse(assisted, fit$theta_limma + fit$slope * fit$delta,
     fit$theta_limma
@@ -113,24 +130,21 @@ pred_limma <- function(y, predictions, design, coef = 2,
   v <- ifelse(assisted, fit$v_reg, fit$c_l)
   population <- ifelse(assisted, fit$slope^2 * fit$var_gamma, 0)
   df_resid <- ifelse(assisted, n - p - 1, n - p)
-  valid <- !assisted | fit$valid_reg
   var_post <- s2
   df_prior <- 0
   df_total <- df_resid
-  if (sum(valid) >= 3) {
+  if (g >= 3) {
     prior_design <- NULL
     if (fit_trend) {
       covariate <- ifelse(assisted, log1p(-pmin(z, z_cap)), 0)
-      prior_design <- cbind(1, covariate)[valid, , drop = FALSE]
+      prior_design <- cbind(1, covariate)
     }
-    squeezed <- squeeze_moments(s2[valid], df_resid[valid], prior_design)
-    var_post[valid] <- squeezed$var_post
+    squeezed <- squeeze_moments(s2, df_resid, prior_design)
+    var_post <- squeezed$var_post
     df_prior <- squeezed$df_prior
-    df_total <- pmin(df_resid + df_prior, sum(df_resid[valid]))
+    df_total <- pmin(df_resid + df_prior, sum(df_resid))
   }
   std_error <- sqrt(var_post * v + population)
-  estimate[!valid] <- NA_real_
-  std_error[!valid] <- NA_real_
   statistic <- estimate / std_error
   p_value <- 2 * stats::pt(abs(statistic), df_total, lower.tail = FALSE)
   quantile <- stats::qt(1 - (1 - conf_level) / 2, df_total)
@@ -144,6 +158,7 @@ pred_limma <- function(y, predictions, design, coef = 2,
     adj.p.value = stats::p.adjust(ifelse(is.na(p_value), 1, p_value), "BH"),
     conf.low = estimate - quantile * std_error,
     conf.high = estimate + quantile * std_error,
+    selected = selected,
     assisted = assisted,
     slope = slope,
     row.names = NULL
@@ -153,6 +168,7 @@ pred_limma <- function(y, predictions, design, coef = 2,
   attr(out, "trend_fitted") <- fit_trend
   attr(out, "n_measured") <- n
   attr(out, "n_unmeasured") <- nrow(data$xu)
+  attr(out, "fallback") <- fallback
   out
 }
 
@@ -222,8 +238,12 @@ regression_fits <- function(x, y, f, xu, fu, k) {
   f_res <- f - x %*% gamma_l
   sff <- colSums(f_res^2)
   spread <- colSums(sweep(f, 2, colMeans(f))^2)
-  valid_reg <- sff > 1e-10 * spread
-  slope <- ifelse(valid_reg, colSums(f_res * y_res) / sff, NA_real_)
+  # The first guard alone passes exact constants on roundoff, so also apply
+  # the rank rule lm() uses: the QR residual must exceed 1e-7 of the column.
+  qr_res <- qr.resid(qr(x), f)
+  usable <- sff > 1e-10 * spread &
+    sqrt(colSums(qr_res^2)) > 1e-7 * sqrt(colSums(f^2))
+  slope <- ifelse(usable, colSums(f_res * y_res) / sff, NA_real_)
   s2_reg <- colSums((y_res - sweep(f_res, 2, slope, "*"))^2) / (n - p - 1)
   xa <- rbind(x, xu)
   fa <- rbind(f, fu)
@@ -243,7 +263,7 @@ regression_fits <- function(x, y, f, xu, fu, k) {
     v_reg = sum(pinv[k, ]^2) + delta^2 / sff,
     delta = delta,
     var_gamma = var_gamma,
-    valid_reg = valid_reg
+    usable = usable
   )
 }
 

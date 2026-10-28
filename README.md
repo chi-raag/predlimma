@@ -15,7 +15,9 @@ feature:
   variances, plus a full-cohort term for the population target.
 - **Selective assistance.** Predictions are used only for features whose
   source-cohort predictability exceeds the variance break-even
-  `1 / (n - p - 1)`. Other features get limma's measured-only test.
+  `1 / (n - p - 1)`, and whose predictions are not constant or collinear with
+  the design in the measured samples. Other features get limma's
+  measured-only test.
 - **Predictability-aware prior.** The prior's log scale trends with
   predictability when enough features are assisted.
 

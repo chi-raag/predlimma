@@ -15,9 +15,10 @@ In many cohorts an expensive measurement, such as fecal metabolomics, is
 available for only some participants. A cheaper one, such as the microbiome,
 is available for everyone. A model trained in another cohort can predict the
 expensive measurement from the cheap one. `pred_limma()` uses those
-predictions to test differences between groups more efficiently. It keeps
-false discovery rates at the level of an ordinary limma analysis of the
-measured participants.
+predictions to test differences between groups more efficiently. In the
+evaluations so far, its false discovery rate was not inflated where an
+ordinary limma analysis of the measured participants was not. It shares
+limma's assumptions, listed at the end.
 
 ```{r setup}
 library(predlimma)
@@ -93,6 +94,12 @@ head(fit[order(fit$p.value), c(
 Predictions are used only where predictability exceeds the variance break-even
 `1 / (n - p - 1)`; other metabolites get the measured-only limma model.
 
+A selected metabolite also gets the measured-only model when its prediction is
+constant, or collinear with the design, in the measured participants. Sparse
+learners often produce such predictions: an elastic net that keeps no microbial
+feature returns a constant. `pred_limma()` reports how many features fell back,
+and `selected` but not `assisted` identifies them in the result.
+
 ## Where predictability scores come from
 
 `predictability` is required: it decides which features use their
@@ -108,7 +115,8 @@ and never from the cohort being tested.
 
 Scores computed this way describe the source cohort. When predictions carry
 over poorly to a new cohort, the gain shrinks. Different populations, sample
-processing or assay platforms can cause this, but calibration is unaffected.
+processing or assay platforms can cause this. Under the working model below,
+the test's error rate does not depend on how good the predictions are.
 `select = FALSE` assists every feature without scores, which costs power where
 predictions are uninformative.
 
@@ -148,7 +156,9 @@ controls protects pooled tests. Values above about 1.1 call for caution.
 ## Assumptions
 
 * The predictor was trained on other samples and never saw these outcomes.
-* Measured participants are a random subset given the design: inclusion may
-  depend on disease group, but not on the unmeasured outcome.
+* Measured participants are a simple random subset of the cohort. If
+  inclusion depends on disease group or covariates, as in the example above,
+  the linear model must also be correctly specified; inclusion must never
+  depend on the unmeasured outcome.
 * Like limma, the test assumes equal residual variances across samples, given
   the design and the prediction.

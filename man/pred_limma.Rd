@@ -58,12 +58,17 @@ A data frame with one row per feature and these columns:
 \item \code{adj.p.value}: Benjamini-Hochberg, with failed tests counted as
 \code{p = 1};
 \item \code{conf.low}, \code{conf.high};
-\item \code{assisted};
+\item \code{selected}: predictability above the threshold, or \code{TRUE} for every
+feature when \code{select = FALSE};
+\item \code{assisted}: the prediction was used, that is, the feature was selected
+and its prediction is not constant or collinear with the design in the
+measured samples;
 \item \code{slope}: the fitted prediction coefficient, 0 when not assisted.
 }
 
 Attributes record the prior df, the selection threshold, whether the trend
-was fitted, and the sample sizes.
+was fitted, the sample sizes, and the selected features that fell back to
+the measured-only test (\code{fallback}).
 }
 \description{
 Tests one coefficient of a linear model, usually disease status, for every
@@ -79,9 +84,12 @@ full-cohort term covers the population target.
 
 Predictions are used only for features whose source-cohort predictability
 exceeds the variance break-even \code{1 / (n - p - 1)} (\code{\link[=selection_threshold]{selection_threshold()}}).
-Other features get limma's measured-only model. When at least
-\code{min_assisted} features are assisted, the prior's log scale trends linearly
-in \code{log(1 - predictability)}.
+Other features get limma's measured-only model. So does a selected feature
+whose prediction is constant, or collinear with the design, in the measured
+samples: such a prediction carries no information there. This uses the rank
+rule of \code{\link[stats:lm]{stats::lm()}}, and a message reports how many features fall back.
+When at least \code{min_assisted} features are assisted, the prior's log scale
+trends linearly in \code{log(1 - predictability)}.
 }
 \examples{
 set.seed(1)

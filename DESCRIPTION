@@ -1,6 +1,6 @@
 Package: predlimma
 Title: Prediction-Assisted Moderated Tests for Partially Measured Omics
-Version: 0.0.0.9000
+Version: 0.0.0.9001
 Authors@R: 
     person("Chiraag", "Gohel", , "chiraaggohel@email.gwu.edu", role = c("aut", "cre"))
 Description: Tests the disease coefficient of each feature, such as a

@@ -1,3 +1,14 @@
+# predlimma 0.0.0.9001
+
+* `pred_limma()` no longer uses predictions that are constant, or collinear
+  with the design, in the measured samples. The earlier guard let exact
+  constants through on rounding error, which produced arbitrary slopes and
+  could change the shared prior. Such features now get the measured-only test
+  instead of `NA`, and a message reports how many fell back. Results are
+  unchanged for all other inputs.
+* `pred_limma()` gains a `selected` column and a `fallback` attribute;
+  `assisted` now means the prediction was used.
+
 # predlimma 0.0.0.9000
 
 * `pred_limma()` now requires `predictability` unless `select = FALSE`, so

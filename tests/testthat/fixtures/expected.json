@@ -12,6 +12,11 @@
     "all_assisted": {
       "assisted": 40,
       "prior_df": 3.787092827232964
+    },
+    "degenerate": {
+      "assisted": 22,
+      "fallback": 7,
+      "prior_df": 4.364340561697578
     }
   },
   "diagnostic": {
