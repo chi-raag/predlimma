@@ -28,13 +28,19 @@ The package is under development, alongside a methods paper.
 
 ## Installation
 
+predlimma has been submitted to Bioconductor. Until it is accepted, install it
+from R-universe, which serves binaries, or from GitHub:
+
 ``` r
+install.packages("predlimma",
+  repos = c("https://chi-raag.r-universe.dev", BiocManager::repositories())
+)
+# or
 # install.packages("pak")
 pak::pak("chi-raag/predlimma")
 ```
 
-pak installs limma from Bioconductor automatically. While the repository is
-private, installing needs a GitHub token with access to it (`GITHUB_PAT`).
+Both routes install limma and SummarizedExperiment from Bioconductor.
 
 ## Example
 
@@ -49,6 +55,15 @@ fit <- pred_limma(
 )
 head(fit[order(fit$p.value), ])
 variance_ratio_diagnostic(y, design[colnames(y), ], coef = "disease")
+```
+
+The same tests run on a `SummarizedExperiment` holding every participant,
+with a `measured` assay (missing for participants who were not measured), a
+`predicted` assay, the design variables in `colData()` and predictability in
+`rowData()`:
+
+``` r
+fit <- pred_limma_se(se, ~ disease + age, coef = "disease")
 ```
 
 See `vignette("predlimma")` for a worked example, including how to compute

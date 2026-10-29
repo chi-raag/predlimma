@@ -2,6 +2,7 @@
 
 export(partial_r2)
 export(pred_limma)
+export(pred_limma_se)
 export(selection_threshold)
 export(understatement_factor)
 export(variance_ratio_diagnostic)

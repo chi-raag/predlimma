@@ -1,3 +1,13 @@
+# predlimma 0.99.0
+
+* Prepared for submission to Bioconductor.
+* New `pred_limma_se()`: the same tests from a `SummarizedExperiment` holding
+  every participant, with a measured assay (missing for participants who were
+  not measured), a predicted assay, the design variables in `colData()` and
+  predictability scores in `rowData()`. It returns exactly what `pred_limma()`
+  returns for the same data.
+* The vignette uses BiocStyle and shows the `SummarizedExperiment` interface.
+
 # predlimma 0.0.0.9001
 
 * `pred_limma()` no longer uses predictions that are constant, or collinear

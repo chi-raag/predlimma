@@ -7,7 +7,7 @@ authors:
     given-names: Chiraag
     email: chiraaggohel@email.gwu.edu
     affiliation: The George Washington University
-version: 0.0.0.9001
+version: 0.99.0
 license: MIT
 repository-code: "https://github.com/chi-raag/predlimma"
 keywords:

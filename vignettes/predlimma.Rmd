@@ -1,13 +1,14 @@
 ---
 title: "Getting started with predlimma"
-output: rmarkdown::html_vignette
+author: "Chiraag Gohel"
+output: BiocStyle::html_document
 vignette: >
   %\VignetteIndexEntry{Getting started with predlimma}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r knitr-options, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
@@ -139,6 +140,26 @@ c(
 )
 ```
 
+## Using a SummarizedExperiment
+
+`pred_limma_se()` takes the same data as one `SummarizedExperiment` holding
+every participant. The `measured` assay is missing for participants who were
+not measured, the `predicted` assay holds everyone's predictions, the design
+variables sit in `colData()` and the predictability scores in `rowData()`.
+
+```{r summarized-experiment}
+library(SummarizedExperiment)
+measured_values <- target$outcome
+measured_values[, !ids %in% measured] <- NA
+se <- SummarizedExperiment(
+  assays = list(measured = measured_values, predicted = target$prediction),
+  colData = DataFrame(disease = disease, age = age, row.names = ids),
+  rowData = DataFrame(predictability = z, row.names = features)
+)
+fit_se <- pred_limma_se(se, ~ disease + age, coef = "disease")
+all.equal(fit_se$p.value, fit$p.value)
+```
+
 ## Checking for unequal group variances
 
 Every pooled-variance test, limma included, understates uncertainty when the
@@ -162,3 +183,9 @@ controls protects pooled tests. Values above about 1.1 call for caution.
   depend on the unmeasured outcome.
 * Like limma, the test assumes equal residual variances across samples, given
   the design and the prediction.
+
+## Session information
+
+```{r session-info}
+sessionInfo()
+```
