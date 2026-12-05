@@ -1,12 +1,32 @@
-# predlimma 0.99.0
+# predlimma 1.0.0
 
-* Prepared for submission to Bioconductor.
-* New `pred_limma_se()`: the same tests from a `SummarizedExperiment` holding
-  every participant, with a measured assay (missing for participants who were
-  not measured), a predicted assay, the design variables in `colData()` and
-  predictability scores in `rowData()`. It returns exactly what `pred_limma()`
-  returns for the same data.
-* The vignette uses BiocStyle and shows the `SummarizedExperiment` interface.
+* Release formatted for GitHub and R-universe accompanying the multi-omics
+  methods manuscript (transcriptomics, proteomics bridging and metabolomics).
+* `pred_limma()` now defaults to `abundance_trend = TRUE`, adding a natural
+  cubic spline trend in measured mean abundance (`Amean`, mirroring
+  `limma::eBayes(..., trend = TRUE)`) alongside the predictability trend, with
+  a scale-relative guard for zero-inflated or mean-centered features. Set
+  `abundance_trend = FALSE` to omit the abundance trend.
+* Upgraded linear algebra, memory scaling, missing-value handling, and contrast
+  support (D171):
+  - Replaced normal equations with pivoted QR factorization throughout, with a
+    high-leverage guard (`1 - h_i <= 1e-12`) in the all-cohort HC2 covariance.
+  - Added column-contiguous chunked BLAS projection across `N` samples for
+    bounded memory at biobank scale (`N = 50,000, m = 3,000` in ~2.1 s
+    single-threaded) and zero-allocation finiteness checks.
+  - Added native per-feature `NA` handling in `y` (fitting each feature on its
+    observed measured samples `L_j` with feature-specific `n_j`, `d_j`, and
+    threshold `1 / (n_j - p - 1)`) paired with exact inverse-trigamma weighted
+    least-squares prior moments (`w_j = 1 / trigamma(d_j / 2)` and exact
+    unbiased excess-variance denominator `sum(w_j * (1 - h_w,jj))`).
+  - Added `contrast` argument accepting arbitrary unnamed length-`p` or named
+    sparse linear contrasts (e.g., `c(grp2 = 1, grp1 = -1)`), and generalized
+    the intercept check to any full-rank design whose column space spans the
+    constant vector (including cell-means designs such as `~ 0 + group`).
+* Streamlined dependencies for fast installation: removed Bioconductor-specific
+  packaging metadata (`biocViews`, `BiocStyle`) and the `SummarizedExperiment`
+  wrapper (`pred_limma_se()`), leaving only `limma`, `cli`, `splines` and
+  `stats` as package imports.
 
 # predlimma 0.0.0.9001
 

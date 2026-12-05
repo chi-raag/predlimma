@@ -3,20 +3,45 @@
   "scenarios": {
     "trend": {
       "assisted": 26,
-      "prior_df": 4.275463224530678
+      "prior_df": 4.980370373529415,
+      "abundance_trend_fitted": true
     },
     "guard": {
       "assisted": 5,
-      "prior_df": 4.506151734400441
+      "prior_df": 4.820311679375475,
+      "abundance_trend_fitted": true
+    },
+    "no_abundance_trend": {
+      "assisted": 26,
+      "prior_df": 4.281841811709808,
+      "abundance_trend_fitted": false
     },
     "all_assisted": {
       "assisted": 40,
-      "prior_df": 3.787092827232964
+      "prior_df": 3.9953316877160674,
+      "abundance_trend_fitted": true
     },
     "degenerate": {
       "assisted": 22,
       "fallback": 7,
-      "prior_df": 4.364340561697578
+      "prior_df": 5.045423006160685,
+      "abundance_trend_fitted": true
+    },
+    "tied_abundance": {
+      "assisted": 26,
+      "prior_df": 4.198718008195649,
+      "abundance_trend_fitted": true
+    },
+    "missing": {
+      "assisted": 24,
+      "unestimable": 2,
+      "prior_df": 6.323783990139762,
+      "abundance_trend_fitted": true
+    },
+    "contrast": {
+      "assisted": 20,
+      "prior_df": 58.73056391760598,
+      "abundance_trend_fitted": true
     }
   },
   "diagnostic": {

@@ -12,23 +12,29 @@ pred_limma(
   predictability = NULL,
   select = TRUE,
   trend = TRUE,
+  abundance_trend = TRUE,
   min_assisted = 20,
   z_cap = 0.95,
-  conf_level = 0.95
+  conf_level = 0.95,
+  contrast = NULL
 )
 }
 \arguments{
 \item{y}{Numeric matrix of measured outcomes: features in rows, measured
-samples in columns. Row and column names are required.}
+samples in columns. Row and column names are required. Per-feature \code{NA}
+values are supported; infinite values are not allowed.}
 
 \item{predictions}{Numeric matrix of predictions for the same features (rows,
-matched by name) and all samples (columns, named). The model that made
-them must never have seen these samples' outcomes.}
+matched by name) and all samples (columns, named), without missing values.
+The model that made them must never have seen these samples' outcomes.}
 
-\item{design}{Numeric design matrix for all samples. Its rows are named as
-the columns of \code{predictions}, and it includes an intercept column.}
+\item{design}{Numeric design matrix for all samples, without missing values.
+Its rows are named as the columns of \code{predictions}, and its column space
+must span the constant vector (either an intercept column or a cell-means
+parameterization such as \code{~ 0 + group}).}
 
-\item{coef}{Column of \code{design} to test, by name or position.}
+\item{coef}{Column of \code{design} to test, by name or position. Ignored when
+\code{contrast} is supplied.}
 
 \item{predictability}{Numeric vector of each feature's predictability in
 [0, 1], named by feature or in the row order of \code{y}. Use the squared
@@ -37,59 +43,82 @@ design in the source cohort where the predictor was trained
 (\code{\link[=partial_r2]{partial_r2()}}). Required unless \code{select = FALSE}.}
 
 \item{select}{Use predictions only for features above the break-even
-threshold. With \code{select = FALSE} and no \code{predictability}, every feature is
-assisted and no trend is fitted; this loses power for features whose
-predictions are uninformative.}
+threshold. With \code{select = FALSE} and no \code{predictability}, every estimable
+feature with \code{n_j > p + 1} is assisted and no predictability trend is
+fitted; this loses power for features whose predictions are uninformative.}
 
 \item{trend}{Fit the predictability trend in the prior, subject to
 \code{min_assisted}.}
 
+\item{abundance_trend}{Fit a natural cubic spline trend in each feature's
+measured mean abundance (\code{rowMeans(y, na.rm = TRUE)}) in the variance
+prior, mirroring \code{limma::eBayes(..., trend = TRUE)}. Set to \code{FALSE} to
+omit the abundance trend.}
+
 \item{min_assisted}{Minimum number of assisted features for fitting the
-trend.}
+predictability trend.}
 
 \item{z_cap}{Cap on predictability in the trend covariate.}
 
 \item{conf_level}{Confidence level of the intervals.}
+
+\item{contrast}{Optional numeric contrast vector specifying an arbitrary
+linear combination \verb{c^T beta} of columns of \code{design} (overrides \code{coef}).
+May be an unnamed vector of length \code{ncol(design)} or a named vector whose
+names match columns of \code{design} (unmentioned columns default to \code{0}).}
 }
 \value{
 A data frame with one row per feature and these columns:
 \itemize{
 \item \code{feature}, \code{estimate}, \code{std.error}, \code{statistic}, \code{df}, \code{p.value};
-\item \code{adj.p.value}: Benjamini-Hochberg, with failed tests counted as
-\code{p = 1};
+\item \code{adj.p.value}: Benjamini-Hochberg, with failed or unestimable tests
+counted as \code{p = 1};
 \item \code{conf.low}, \code{conf.high};
-\item \code{selected}: predictability above the threshold, or \code{TRUE} for every
-feature when \code{select = FALSE};
+\item \code{selected}: predictability above the feature's threshold (and
+\code{n_j > p + 1}), or \code{TRUE} for estimable features with \code{n_j > p + 1} when
+\code{select = FALSE};
 \item \code{assisted}: the prediction was used, that is, the feature was selected
 and its prediction is not constant or collinear with the design in the
-measured samples;
+observed measured samples;
 \item \code{slope}: the fitted prediction coefficient, 0 when not assisted.
 }
 
-Attributes record the prior df, the selection threshold, whether the trend
-was fitted, the sample sizes, and the selected features that fell back to
-the measured-only test (\code{fallback}).
+Attributes record the prior df, the nominal selection threshold, whether
+the predictability trend (\code{trend_fitted}) and abundance trend
+(\code{abundance_trend_fitted}) were fitted, the sample sizes, and the selected
+features that fell back to the measured-only test (\code{fallback}).
 }
 \description{
-Tests one coefficient of a linear model, usually disease status, for every
-feature (for example a metabolite) when the feature is measured for only
-some participants and an externally trained prediction of it is available
-for everyone.
+Tests one coefficient or linear contrast of a linear model (usually disease
+status or a group comparison) for every feature when the feature is measured
+for only some participants and an externally trained prediction of it is
+available for everyone.
 
 Each estimate is the double-sampling regression estimator: regress the
 measured outcome on the design and the prediction, then add back the
-prediction's coefficient estimated in all participants. Residual variances
-are moderated across features with limma's empirical Bayes prior, and a
-full-cohort term covers the population target.
+prediction's contrast estimated in all participants. Residual variances are
+moderated across features with limma's empirical Bayes prior (fitted via
+inverse-trigamma weighted least squares to accommodate feature-varying
+degrees of freedom), and a full-cohort HC2 term covers the population
+target.
 
 Predictions are used only for features whose source-cohort predictability
-exceeds the variance break-even \code{1 / (n - p - 1)} (\code{\link[=selection_threshold]{selection_threshold()}}).
-Other features get limma's measured-only model. So does a selected feature
-whose prediction is constant, or collinear with the design, in the measured
-samples: such a prediction carries no information there. This uses the rank
-rule of \code{\link[stats:lm]{stats::lm()}}, and a message reports how many features fall back.
-When at least \code{min_assisted} features are assisted, the prior's log scale
-trends linearly in \code{log(1 - predictability)}.
+exceeds the feature's variance break-even \code{1 / (n_j - p - 1)}
+(\code{\link[=selection_threshold]{selection_threshold()}}). Other features get limma's measured-only model.
+So does a selected feature whose prediction is constant, or collinear with
+the design, in the measured samples: such a prediction carries no
+information there. This uses the rank rule of \code{\link[stats:lm]{stats::lm()}}, and a message
+reports how many features fall back. When at least \code{min_assisted} estimable
+features are assisted, the prior's log scale trends linearly in
+\code{log(1 - predictability)}. By default (\code{abundance_trend = TRUE}), the
+prior's log scale also includes a natural cubic spline trend in each
+feature's measured mean abundance (as in \code{limma::eBayes(..., trend = TRUE)}).
+
+Per-feature missing values (\code{NA}) are allowed in \code{y}: complete features run
+on the vectorized QR/BLAS path, while features with partial missingness are
+fitted on their observed measured samples with feature-specific degrees of
+freedom (features with too few observations or rank-deficient observed
+designs return \code{NA} and receive \code{p = 1} in BH adjustment).
 }
 \examples{
 set.seed(1)
@@ -112,5 +141,5 @@ head(fit)
 \seealso{
 \code{\link[=variance_ratio_diagnostic]{variance_ratio_diagnostic()}} checks for unequal case/control
 variances, which make every pooled-variance test (limma included)
-anti-conservative when the smaller group is the more variable one.
+liberal when the smaller group is the more variable one.
 }

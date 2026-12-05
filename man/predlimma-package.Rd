@@ -6,7 +6,7 @@
 \alias{predlimma-package}
 \title{predlimma: Prediction-Assisted Moderated Tests for Partially Measured Omics}
 \description{
-Tests the disease coefficient of each feature, such as a metabolite, when the feature is measured for only part of a cohort and externally trained predictions are available for everyone. Uses the double-sampling regression estimator with limma empirical Bayes variance moderation and a t reference on the measured samples' degrees of freedom. Predictions are used selectively, guided by source-cohort predictability, and a pre-analysis diagnostic checks for unequal group variances. Accepts matrices or a SummarizedExperiment.
+Tests the disease or condition coefficient of each molecular feature (such as a gene, protein or metabolite) when the outcome assay is measured for only part of a cohort and externally trained predictions or bridging-assay measurements are available for everyone. Uses the double-sampling regression estimator with limma empirical Bayes variance moderation (trended on measured mean abundance and source predictability) and a finite-sample t reference. Predictions are used selectively, guided by source-cohort predictability, and a pre-analysis diagnostic checks for unequal group variances.
 }
 \seealso{
 Useful links:

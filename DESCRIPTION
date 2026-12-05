@@ -1,35 +1,33 @@
 Package: predlimma
 Title: Prediction-Assisted Moderated Tests for Partially Measured Omics
-Version: 0.99.0
+Version: 1.0.0
 Authors@R: 
     person("Chiraag", "Gohel", , "chiraaggohel@email.gwu.edu", role = c("aut", "cre"))
-Description: Tests the disease coefficient of each feature, such as a
-    metabolite, when the feature is measured for only part of a cohort and
-    externally trained predictions are available for everyone. Uses the
-    double-sampling regression estimator with limma empirical Bayes
-    variance moderation and a t reference on the measured samples' degrees
-    of freedom. Predictions are used selectively, guided by source-cohort
-    predictability, and a pre-analysis diagnostic checks for unequal group
-    variances. Accepts matrices or a SummarizedExperiment.
+Description: Tests the disease or condition coefficient of each molecular
+    feature (such as a gene, protein or metabolite) when the outcome assay is
+    measured for only part of a cohort and externally trained predictions or
+    bridging-assay measurements are available for everyone. Uses the
+    double-sampling regression estimator with limma empirical Bayes variance
+    moderation (trended on measured mean abundance and source predictability)
+    and a finite-sample t reference. Predictions are used selectively, guided
+    by source-cohort predictability, and a pre-analysis diagnostic checks for
+    unequal group variances.
 License: MIT + file LICENSE
 URL: https://github.com/chi-raag/predlimma
 BugReports: https://github.com/chi-raag/predlimma/issues
+Depends:
+    R (>= 4.1.0)
 Imports: 
     cli,
     limma,
-    methods,
-    stats,
-    SummarizedExperiment
+    splines,
+    stats
 Suggests: 
-    BiocStyle,
     knitr,
     rmarkdown,
-    S4Vectors,
     testthat (>= 3.0.0)
 VignetteBuilder: 
     knitr
-biocViews: Software, StatisticalMethod, DifferentialExpression, Regression,
-    Bayesian, MultipleComparison, Metabolomics, Microbiome
 Config/roxygen2/version: 8.0.0
 Config/testthat/edition: 3
 Encoding: UTF-8
