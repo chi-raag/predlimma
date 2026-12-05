@@ -1,0 +1,38 @@
+url: https://chi-raag.github.io/predlimma/
+template:
+  bootstrap: 5
+  bootswatch: flatly
+  bslib:
+    primary: "#006BA4"
+
+home:
+  title: "predlimma: Prediction-Assisted Moderated Tests for Partially Measured Omics"
+  description: >
+    Finite-sample empirical Bayes differential testing for partially profiled
+    multi-omics cohorts, extending limma-trend with double-sampling regression.
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+reference:
+  - title: Differential testing
+    desc: Core prediction-assisted moderated testing function.
+    contents:
+      - pred_limma
+  - title: Diagnostics and helpers
+    desc: Pre-analysis variance checks and predictability utilities.
+    contents:
+      - variance_ratio_diagnostic
+      - understatement_factor
+      - partial_r2
+      - selection_threshold
+  - title: Result methods
+    desc: Compact printing and summaries for `pred_limma()` output.
+    contents:
+      - pred_limma_result-methods
+  - title: Example data
+    desc: Built-in simulated multi-omics dataset for runnable examples.
+    contents:
+      - predlimma_example

@@ -1,6 +1,6 @@
 ---
 title: "Getting started with predlimma"
-author: "Chiraag Gohel"
+author: "Chiraag Gohel and Ali Rahnavard"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Getting started with predlimma}

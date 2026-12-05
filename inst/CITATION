@@ -1,0 +1,11 @@
+bibentry(
+  bibtype  = "Manual",
+  title    = "predlimma: Prediction-Assisted Moderated Tests for Partially Measured Omics",
+  author   = c(
+    person("Chiraag", "Gohel"),
+    person("Ali", "Rahnavard")
+  ),
+  year     = "2026",
+  note     = paste("R package version", meta$Version),
+  url      = "https://github.com/chi-raag/predlimma"
+)

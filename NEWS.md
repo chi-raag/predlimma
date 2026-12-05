@@ -8,7 +8,7 @@
   a scale-relative guard for zero-inflated or mean-centered features. Set
   `abundance_trend = FALSE` to omit the abundance trend.
 * Upgraded linear algebra, memory scaling, missing-value handling, and contrast
-  support (D171):
+  support:
   - Replaced normal equations with pivoted QR factorization throughout, with a
     high-leverage guard (`1 - h_i <= 1e-12`) in the all-cohort HC2 covariance.
   - Added column-contiguous chunked BLAS projection across `N` samples for
@@ -23,6 +23,9 @@
     sparse linear contrasts (e.g., `c(grp2 = 1, grp1 = -1)`), and generalized
     the intercept check to any full-rank design whose column space spans the
     constant vector (including cell-means designs such as `~ 0 + group`).
+* Added the built-in `predlimma_example` multi-omics dataset for runnable
+  examples and vignettes, and compact S3 `print()` and `summary()` methods for
+  `pred_limma_result` objects (subclassing `data.frame`).
 * Streamlined dependencies for fast installation: removed Bioconductor-specific
   packaging metadata (`biocViews`, `BiocStyle`) and the `SummarizedExperiment`
   wrapper (`pred_limma_se()`), leaving only `limma`, `cli`, `splines` and

@@ -11,17 +11,19 @@ Tests the disease or condition coefficient of each molecular feature (such as a 
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://chi-raag.github.io/predlimma/}
   \item \url{https://github.com/chi-raag/predlimma}
   \item Report bugs at \url{https://github.com/chi-raag/predlimma/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Chiraag Gohel \email{chiraaggohel@email.gwu.edu}
+\strong{Maintainer}: Chiraag Gohel \email{chiraaggohel@gwu.edu}
 
 Authors:
 \itemize{
-  \item Chiraag Gohel \email{chiraaggohel@email.gwu.edu}
+  \item Chiraag Gohel \email{chiraaggohel@gwu.edu}
+  \item Ali Rahnavard
 }
 
 }

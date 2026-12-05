@@ -1,8 +1,10 @@
 Package: predlimma
 Title: Prediction-Assisted Moderated Tests for Partially Measured Omics
 Version: 1.0.0
-Authors@R: 
-    person("Chiraag", "Gohel", , "chiraaggohel@email.gwu.edu", role = c("aut", "cre"))
+Authors@R: c(
+    person("Chiraag", "Gohel", , "chiraaggohel@gwu.edu", role = c("aut", "cre")),
+    person("Ali", "Rahnavard", role = "aut")
+  )
 Description: Tests the disease or condition coefficient of each molecular
     feature (such as a gene, protein or metabolite) when the outcome assay is
     measured for only part of a cohort and externally trained predictions or
@@ -13,7 +15,7 @@ Description: Tests the disease or condition coefficient of each molecular
     by source-cohort predictability, and a pre-analysis diagnostic checks for
     unequal group variances.
 License: MIT + file LICENSE
-URL: https://github.com/chi-raag/predlimma
+URL: https://chi-raag.github.io/predlimma/, https://github.com/chi-raag/predlimma
 BugReports: https://github.com/chi-raag/predlimma/issues
 Depends:
     R (>= 4.1.0)
@@ -28,6 +30,7 @@ Suggests:
     testthat (>= 3.0.0)
 VignetteBuilder: 
     knitr
+LazyData: true
 Config/roxygen2/version: 8.0.0
 Config/testthat/edition: 3
 Encoding: UTF-8

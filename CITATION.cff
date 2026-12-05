@@ -5,10 +5,14 @@ type: software
 authors:
   - family-names: Gohel
     given-names: Chiraag
-    email: chiraaggohel@email.gwu.edu
+    email: chiraaggohel@gwu.edu
+    affiliation: The George Washington University
+  - family-names: Rahnavard
+    given-names: Ali
     affiliation: The George Washington University
 version: 1.0.0
 license: MIT
+url: "https://chi-raag.github.io/predlimma/"
 repository-code: "https://github.com/chi-raag/predlimma"
 keywords:
   - limma

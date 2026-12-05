@@ -68,7 +68,8 @@ May be an unnamed vector of length \code{ncol(design)} or a named vector whose
 names match columns of \code{design} (unmentioned columns default to \code{0}).}
 }
 \value{
-A data frame with one row per feature and these columns:
+A data frame of class \code{c("pred_limma_result", "data.frame")} with
+one row per feature and these columns:
 \itemize{
 \item \code{feature}, \code{estimate}, \code{std.error}, \code{statistic}, \code{df}, \code{p.value};
 \item \code{adj.p.value}: Benjamini-Hochberg, with failed or unestimable tests
@@ -86,7 +87,8 @@ observed measured samples;
 Attributes record the prior df, the nominal selection threshold, whether
 the predictability trend (\code{trend_fitted}) and abundance trend
 (\code{abundance_trend_fitted}) were fitted, the sample sizes, and the selected
-features that fell back to the measured-only test (\code{fallback}).
+features that fell back to the measured-only test (\code{fallback}). See
+\link{pred_limma_result-methods} for compact \code{print()} and \code{summary()} methods.
 }
 \description{
 Tests one coefficient or linear contrast of a linear model (usually disease
@@ -121,25 +123,20 @@ freedom (features with too few observations or rank-deficient observed
 designs return \code{NA} and receive \code{p = 1} in BH adjustment).
 }
 \examples{
-set.seed(1)
-ids <- paste0("s", 1:120)
-disease <- rep(0:1, 60)
-design <- cbind(intercept = 1, disease = disease, age = rnorm(120))
-rownames(design) <- ids
-signal <- matrix(rnorm(30 * 120), 30,
-  dimnames = list(paste0("m", 1:30), ids)
+fit <- pred_limma(
+  y = predlimma_example$y,
+  predictions = predlimma_example$predictions,
+  design = predlimma_example$design,
+  coef = "disease",
+  predictability = predlimma_example$predictability
 )
-predictions <- signal + rnorm(length(signal))
-outcome <- 0.7 * signal + rnorm(length(signal)) +
-  outer(rep(c(1, 0), c(5, 25)), disease)
-measured <- sample(ids, 40)
-fit <- pred_limma(outcome[, measured], predictions, design,
-  coef = "disease", predictability = rep(0.3, 30)
-)
-head(fit)
+fit
+head(fit[order(fit$p.value), c("feature", "estimate", "p.value", "adj.p.value", "assisted")])
+summary(fit)
 }
 \seealso{
 \code{\link[=variance_ratio_diagnostic]{variance_ratio_diagnostic()}} checks for unequal case/control
 variances, which make every pooled-variance test (limma included)
 liberal when the smaller group is the more variable one.
+\link{pred_limma_result-methods} documents \code{print()} and \code{summary()}.
 }
