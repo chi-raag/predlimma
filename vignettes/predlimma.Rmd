@@ -1,7 +1,7 @@
 ---
 title: "Getting started with predlimma"
 author: "Chiraag Gohel"
-output: BiocStyle::html_document
+output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Getting started with predlimma}
   %\VignetteEngine{knitr::rmarkdown}
@@ -12,14 +12,16 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-In many cohorts an expensive measurement, such as fecal metabolomics, is
-available for only some participants. A cheaper one, such as the microbiome,
-is available for everyone. A model trained in another cohort can predict the
-expensive measurement from the cheap one. `pred_limma()` uses those
-predictions to test differences between groups more efficiently. In the
-evaluations so far, its false discovery rate was not inflated where an
-ordinary limma analysis of the measured participants was not. It shares
-limma's assumptions, listed at the end.
+In many multi-omics cohorts an expensive measurement (such as bulk RNA-seq,
+mass-spectrometry proteomics or untargeted metabolomics) is available for only
+some participants, while a cheaper or bridging assay (such as a targeted
+landmark gene panel, legacy microarray, RPPA, cognate RNA-seq or microbiome
+profile) is available for everyone. A model trained in another cohort can
+predict the expensive measurement from the cheaper one. `pred_limma()` uses
+those predictions to test differences between groups more efficiently. In our
+evaluations across transcriptomics, proteomics and metabolomics, its false
+discovery rate was not inflated where an ordinary `limma-trend` analysis of the
+measured participants was not. It shares limma's assumptions, listed at the end.
 
 ```{r setup}
 library(predlimma)
@@ -28,17 +30,16 @@ library(predlimma)
 ## Simulated example
 
 The simulation has 200 participants (half cases), an age covariate and 150
-metabolites. A prediction is available for everyone; it captures part of each
-metabolite's variation, more for some metabolites than others. Twenty
-metabolites differ between groups. Only 30 participants have measured
-metabolites.
+molecular features. A prediction is available for everyone; it captures part of
+each feature's variation, more for some features than others. Twenty features
+differ between groups. Only 30 participants have measured target profiles.
 
 ```{r simulate}
 set.seed(2026)
 n_total <- 200
 n_features <- 150
 ids <- sprintf("p%03d", seq_len(n_total))
-features <- sprintf("met%03d", seq_len(n_features))
+features <- sprintf("feat%03d", seq_len(n_features))
 disease <- rep(0:1, length.out = n_total)
 age <- rnorm(n_total)
 design <- cbind(intercept = 1, disease = disease, age = age)
@@ -63,7 +64,7 @@ y <- target$outcome[, measured]
 
 ## Predictability from the source cohort
 
-Prediction assistance pays off only for metabolites that the predictor
+Prediction assistance pays off only for features that the predictor
 actually predicts, once disease and covariates are accounted for. Measure this
 in the cohort where the predictor was trained, using out-of-fold predictions,
 with `partial_r2()`. A source cohort of 150 participants is simulated here.
@@ -93,12 +94,16 @@ head(fit[order(fit$p.value), c(
 ```
 
 Predictions are used only where predictability exceeds the variance break-even
-`1 / (n - p - 1)`; other metabolites get the measured-only limma model.
+`1 / (n - p - 1)`; other features get the measured-only limma model. By
+default (`abundance_trend = TRUE`), the empirical Bayes variance prior also
+includes a natural cubic spline trend in each feature's measured mean abundance
+(mirroring `limma::eBayes(..., trend = TRUE)`), alongside the predictability
+trend when at least `min_assisted` features are assisted.
 
-A selected metabolite also gets the measured-only model when its prediction is
+A selected feature also gets the measured-only model when its prediction is
 constant, or collinear with the design, in the measured participants. Sparse
-learners often produce such predictions: an elastic net that keeps no microbial
-feature returns a constant. `pred_limma()` reports how many features fell back,
+learners often produce such predictions: a penalized model that selects no
+predictors returns a constant. `pred_limma()` reports how many features fell back,
 and `selected` but not `assisted` identifies them in the result.
 
 ## Where predictability scores come from
@@ -140,26 +145,6 @@ c(
 )
 ```
 
-## Using a SummarizedExperiment
-
-`pred_limma_se()` takes the same data as one `SummarizedExperiment` holding
-every participant. The `measured` assay is missing for participants who were
-not measured, the `predicted` assay holds everyone's predictions, the design
-variables sit in `colData()` and the predictability scores in `rowData()`.
-
-```{r summarized-experiment}
-library(SummarizedExperiment)
-measured_values <- target$outcome
-measured_values[, !ids %in% measured] <- NA
-se <- SummarizedExperiment(
-  assays = list(measured = measured_values, predicted = target$prediction),
-  colData = DataFrame(disease = disease, age = age, row.names = ids),
-  rowData = DataFrame(predictability = z, row.names = features)
-)
-fit_se <- pred_limma_se(se, ~ disease + age, coef = "disease")
-all.equal(fit_se$p.value, fit$p.value)
-```
-
 ## Checking for unequal group variances
 
 Every pooled-variance test, limma included, understates uncertainty when the
@@ -173,6 +158,100 @@ The `understatement` column is the factor by which a pooled analysis
 understates the variance of the disease contrast. It equals 1 when the
 measured groups have equal sizes, so measuring equal numbers of cases and
 controls protects pooled tests. Values above about 1.1 call for caution.
+
+## Multi-group contrasts and missing measurements
+
+`pred_limma()` supports any full-rank design matrix whose column space spans
+the intercept (including cell-means parameterizations such as `~ 0 + group + age`)
+and handles per-feature missing values (`NA`) in `y`, which are common in
+mass-spectrometry proteomics and metabolomics.
+
+### Testing a linear contrast on a cell-means design
+
+Here we simulate a three-group cohort (`grp0`, `grp1`, `grp2`) adjusted for
+`age`, where the first 20 features differ between `grp2` and `grp1`. Passing a
+named sparse `contrast` vector tests `grp2 - grp1` directly (unspecified columns
+default to `0`):
+
+```{r contrast}
+set.seed(2027)
+n_tot3 <- 240
+n_feat3 <- 120
+ids3 <- sprintf("s%03d", seq_len(n_tot3))
+feats3 <- sprintf("prot%03d", seq_len(n_feat3))
+group <- factor(rep(c("grp0", "grp1", "grp2"), each = n_tot3 / 3))
+age3 <- rnorm(n_tot3)
+design3 <- model.matrix(~ 0 + group + age3)
+colnames(design3) <- c("grp0", "grp1", "grp2", "age")
+rownames(design3) <- ids3
+
+rho3 <- rep(c(0, 0.3, 0.6, 0.8), length.out = n_feat3)
+eff21 <- ifelse(seq_len(n_feat3) <= 20, 1.0, 0)
+sim3 <- function(g, a) {
+  n <- length(g)
+  u <- matrix(rnorm(n_feat3 * n), n_feat3, n)
+  e <- matrix(rnorm(n_feat3 * n), n_feat3, n)
+  y <- outer(rep(0.5, n_feat3), as.numeric(g == "grp0")) +
+    outer(eff21, as.numeric(g == "grp2")) +
+    outer(rep(0.3, n_feat3), a) +
+    rho3 * u + sqrt(1 - rho3^2) * e
+  f <- outer(rep(0.5, n_feat3), as.numeric(g == "grp0")) +
+    outer(rep(0.4, n_feat3), as.numeric(g == "grp2")) +
+    u
+  list(y = y, f = f)
+}
+
+src_g <- factor(rep(c("grp0", "grp1", "grp2"), each = 50))
+src_a <- rnorm(150)
+src3 <- sim3(src_g, src_a)
+z3 <- partial_r2(src3$y, src3$f, model.matrix(~ 0 + src_g + src_a))
+names(z3) <- feats3
+
+tgt3 <- sim3(group, age3)
+dimnames(tgt3$y) <- dimnames(tgt3$f) <- list(feats3, ids3)
+meas3 <- unlist(lapply(levels(group), function(lv) sample(ids3[group == lv], 15)))
+y3 <- tgt3$y[, meas3]
+
+fit_con <- pred_limma(
+  y3, tgt3$f, design3,
+  contrast = c(grp2 = 1, grp1 = -1),
+  predictability = z3
+)
+head(fit_con[order(fit_con$p.value), c(
+  "feature", "estimate", "std.error", "df", "p.value", "adj.p.value", "assisted"
+)])
+```
+
+### Native per-feature `NA` handling in `y`
+
+When measured outcomes contain per-feature missing values (`NA`), each feature
+with missing entries is fitted on its observed measured samples while retaining
+the full-cohort prediction contrast and exact inverse-trigamma weighted prior
+moments across feature-varying degrees of freedom. Complete features continue to
+use the vectorized QR path:
+
+```{r missing-na}
+y3_na <- y3
+miss_rows <- (seq_len(nrow(y3_na)) %% 2L) == 0L
+na_mat <- matrix(runif(sum(miss_rows) * ncol(y3_na)) < 0.20, sum(miss_rows), ncol(y3_na))
+y3_na[miss_rows, ][na_mat] <- NA
+
+fit_na <- pred_limma(
+  y3_na, tgt3$f, design3,
+  contrast = c(grp2 = 1, grp1 = -1),
+  predictability = z3
+)
+c(
+  complete_features = sum(rowSums(is.na(y3_na)) == 0),
+  partial_features = sum(rowSums(is.na(y3_na)) > 0),
+  assisted = sum(fit_na$assisted),
+  df_min = round(min(fit_na$df, na.rm = TRUE), 1),
+  df_max = round(max(fit_na$df, na.rm = TRUE), 1)
+)
+head(fit_na[order(fit_na$p.value), c(
+  "feature", "estimate", "std.error", "df", "p.value", "adj.p.value", "assisted"
+)])
+```
 
 ## Assumptions
 
