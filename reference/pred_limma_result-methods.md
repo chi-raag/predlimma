@@ -2,7 +2,7 @@
 
 Compact display and summary methods for the `pred_limma_result` data
 frame returned by
-[`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md).
+[`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md).
 Because `pred_limma_result` inherits directly from
 [base::data.frame](https://rdrr.io/r/base/data.frame.html), all standard
 data-frame operations and tidyverse verbs work seamlessly while printing
@@ -30,7 +30,7 @@ x[...]
 - x, object:
 
   A `pred_limma_result` object returned by
-  [`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md).
+  [`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md).
 
 - n:
 
@@ -56,7 +56,7 @@ counts, empirical Bayes prior details, and a `discoveries` data frame.
 
 ## See also
 
-[`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+[`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
 
 ## Examples
 

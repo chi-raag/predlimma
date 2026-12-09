@@ -7,7 +7,7 @@ available for only some participants, while a cheaper or bridging assay
 cognate RNA-seq or microbiome profile) is available for everyone. A
 model trained in another cohort can predict the expensive measurement
 from the cheaper one.
-[`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+[`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
 uses those predictions to test differences between groups more
 efficiently. In our evaluations across transcriptomics, proteomics and
 metabolomics, its false discovery rate was not inflated where an
@@ -62,7 +62,7 @@ Prediction assistance pays off only for features that the predictor
 actually predicts, once disease and covariates are accounted for.
 Measure this in the cohort where the predictor was trained, using
 out-of-fold predictions, with
-[`partial_r2()`](https://chi-raag.github.io/predlimma/reference/partial_r2.md).
+[`partial_r2()`](https://omicseye.github.io/predlimma/reference/partial_r2.md).
 A source cohort of 150 participants is simulated here.
 
 ``` r
@@ -112,7 +112,7 @@ A selected feature also gets the measured-only model when its prediction
 is constant, or collinear with the design, in the measured participants.
 Sparse learners often produce such predictions: a penalized model that
 selects no predictors returns a constant.
-[`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+[`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
 reports how many features fell back, and `selected` but not `assisted`
 identifies them in the result.
 
@@ -127,7 +127,7 @@ trained, and never from the cohort being tested.
     sample’s prediction comes from a model that saw its outcome.
 2.  Pass the outcomes, these out-of-fold predictions and the training
     cohort’s design to
-    [`partial_r2()`](https://chi-raag.github.io/predlimma/reference/partial_r2.md).
+    [`partial_r2()`](https://omicseye.github.io/predlimma/reference/partial_r2.md).
     The design should include its own disease and covariate columns.
 
 Scores computed this way describe the source cohort. When predictions
@@ -183,7 +183,7 @@ caution.
 
 ## Multi-group contrasts and missing measurements
 
-[`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+[`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
 supports any full-rank design matrix whose column space spans the
 intercept (including cell-means parameterizations such as
 `~ 0 + group + age`) and handles per-feature missing values (`NA`) in

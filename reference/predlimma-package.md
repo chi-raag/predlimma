@@ -14,11 +14,11 @@ diagnostic checks for unequal group variances.
 
 Useful links:
 
-- <https://chi-raag.github.io/predlimma/>
+- <https://omicseye.github.io/predlimma/>
 
-- <https://github.com/chi-raag/predlimma>
+- <https://github.com/omicsEye/predlimma>
 
-- Report bugs at <https://github.com/chi-raag/predlimma/issues>
+- Report bugs at <https://github.com/omicsEye/predlimma/issues>
 
 ## Author
 

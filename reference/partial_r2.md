@@ -1,7 +1,7 @@
 # Squared partial correlation of outcomes and predictions
 
 Computes each feature's predictability score for
-[`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+[`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
 in a source cohort. Use out-of-fold predictions so that the score is not
 inflated by overfitting.
 

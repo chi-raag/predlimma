@@ -38,7 +38,7 @@ A named list with five elements:
 
   Named numeric vector (length 150) of out-of-fold partial \\R^2\\
   scores estimated on a disjoint 150-participant source cohort via
-  [`partial_r2()`](https://chi-raag.github.io/predlimma/reference/partial_r2.md).
+  [`partial_r2()`](https://omicseye.github.io/predlimma/reference/partial_r2.md).
 
 - truth:
 

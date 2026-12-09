@@ -16,7 +16,7 @@ the population target.
 Predictions are used only for features whose source-cohort
 predictability exceeds the feature's variance break-even
 `1 / (n_j - p - 1)`
-([`selection_threshold()`](https://chi-raag.github.io/predlimma/reference/selection_threshold.md)).
+([`selection_threshold()`](https://omicseye.github.io/predlimma/reference/selection_threshold.md)).
 Other features get limma's measured-only model. So does a selected
 feature whose prediction is constant, or collinear with the design, in
 the measured samples: such a prediction carries no information there.
@@ -87,7 +87,7 @@ pred_limma(
   feature or in the row order of `y`. Use the squared partial
   correlation of outcome and out-of-fold prediction given the design in
   the source cohort where the predictor was trained
-  ([`partial_r2()`](https://chi-raag.github.io/predlimma/reference/partial_r2.md)).
+  ([`partial_r2()`](https://omicseye.github.io/predlimma/reference/partial_r2.md)).
   Required unless `select = FALSE`.
 
 - select:
@@ -155,17 +155,17 @@ the predictability trend (`trend_fitted`) and abundance trend
 (`abundance_trend_fitted`) were fitted, the sample sizes, and the
 selected features that fell back to the measured-only test (`fallback`).
 See
-[pred_limma_result-methods](https://chi-raag.github.io/predlimma/reference/pred_limma_result-methods.md)
+[pred_limma_result-methods](https://omicseye.github.io/predlimma/reference/pred_limma_result-methods.md)
 for compact [`print()`](https://rdrr.io/r/base/print.html) and
 [`summary()`](https://rdrr.io/r/base/summary.html) methods.
 
 ## See also
 
-[`variance_ratio_diagnostic()`](https://chi-raag.github.io/predlimma/reference/variance_ratio_diagnostic.md)
+[`variance_ratio_diagnostic()`](https://omicseye.github.io/predlimma/reference/variance_ratio_diagnostic.md)
 checks for unequal case/control variances, which make every
 pooled-variance test (limma included) liberal when the smaller group is
 the more variable one.
-[pred_limma_result-methods](https://chi-raag.github.io/predlimma/reference/pred_limma_result-methods.md)
+[pred_limma_result-methods](https://omicseye.github.io/predlimma/reference/pred_limma_result-methods.md)
 documents [`print()`](https://rdrr.io/r/base/print.html) and
 [`summary()`](https://rdrr.io/r/base/summary.html).
 

@@ -9,7 +9,7 @@ on a subset of participants ($`n`$), while an externally trained
 prediction or bridging assay (e.g., a targeted landmark gene panel,
 legacy microarray, RPPA, cognate RNA-seq, or microbiome profile) is
 available for the full cohort ($`N > n`$).
-[`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+[`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
 tests a design coefficient or arbitrary linear contrast for every
 feature:
 
@@ -33,12 +33,12 @@ feature:
   arbitrary linear contrasts (including cell-means designs such as
   `~ 0 + group`) via `contrast`.
 - **Pre-analysis diagnostic.**
-  [`variance_ratio_diagnostic()`](https://chi-raag.github.io/predlimma/reference/variance_ratio_diagnostic.md)
+  [`variance_ratio_diagnostic()`](https://omicseye.github.io/predlimma/reference/variance_ratio_diagnostic.md)
   checks before testing whether unequal group variances threaten
   pooled-variance tests (`limma` included).
 
 Full documentation and tutorials are hosted at
-<https://chi-raag.github.io/predlimma/>.
+<https://omicseye.github.io/predlimma/>.
 
 ## Installation
 
@@ -48,10 +48,10 @@ automatically):
 ``` r
 
 # install.packages("pak")
-pak::pak("chi-raag/predlimma")
+pak::pak("omicsEye/predlimma")
 
 # or with remotes (requires limma installed):
-# remotes::install_github("chi-raag/predlimma")
+# remotes::install_github("omicsEye/predlimma")
 ```
 
 Or install precompiled binaries from R-universe:
@@ -142,9 +142,9 @@ summary(fit)
 
 Because `fit` inherits directly from `data.frame`, it plugs straight
 into base R, `dplyr`, and `ggplot2` pipelines. See
-[`vignette("predlimma")`](https://chi-raag.github.io/predlimma/articles/predlimma.md)
+[`vignette("predlimma")`](https://omicseye.github.io/predlimma/articles/predlimma.md)
 for worked examples covering out-of-fold predictability estimation
-([`partial_r2()`](https://chi-raag.github.io/predlimma/reference/partial_r2.md)),
+([`partial_r2()`](https://omicseye.github.io/predlimma/reference/partial_r2.md)),
 cell-means multi-group contrasts, and per-feature `NA` handling.
 
 ## Performance

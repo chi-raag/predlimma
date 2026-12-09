@@ -5,7 +5,7 @@
 - Release formatted for GitHub and R-universe accompanying the
   multi-omics methods manuscript (transcriptomics, proteomics bridging
   and metabolomics).
-- [`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+- [`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
   now defaults to `abundance_trend = TRUE`, adding a natural cubic
   spline trend in measured mean abundance (`Amean`, mirroring
   `limma::eBayes(..., trend = TRUE)`) alongside the predictability
@@ -42,33 +42,33 @@
 
 ## predlimma 0.0.0.9001
 
-- [`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+- [`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
   no longer uses predictions that are constant, or collinear with the
   design, in the measured samples. The earlier guard let exact constants
   through on rounding error, which produced arbitrary slopes and could
   change the shared prior. Such features now get the measured-only test
   instead of `NA`, and a message reports how many fell back. Results are
   unchanged for all other inputs.
-- [`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+- [`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
   gains a `selected` column and a `fallback` attribute; `assisted` now
   means the prediction was used.
 
 ## predlimma 0.0.0.9000
 
-- [`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+- [`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
   now requires `predictability` unless `select = FALSE`, so features are
   no longer assisted silently when scores are missing.
 - New
-  [`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md):
+  [`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md):
   prediction-assisted, limma-moderated tests with selective assistance
   and a predictability trend prior. Results match the Python reference
   implementation to 1e-8.
 - New
-  [`variance_ratio_diagnostic()`](https://chi-raag.github.io/predlimma/reference/variance_ratio_diagnostic.md)
+  [`variance_ratio_diagnostic()`](https://omicseye.github.io/predlimma/reference/variance_ratio_diagnostic.md)
   and
-  [`understatement_factor()`](https://chi-raag.github.io/predlimma/reference/understatement_factor.md)
+  [`understatement_factor()`](https://omicseye.github.io/predlimma/reference/understatement_factor.md)
   check for unequal group variances before testing.
 - New helpers
-  [`selection_threshold()`](https://chi-raag.github.io/predlimma/reference/selection_threshold.md)
+  [`selection_threshold()`](https://omicseye.github.io/predlimma/reference/selection_threshold.md)
   and
-  [`partial_r2()`](https://chi-raag.github.io/predlimma/reference/partial_r2.md).
+  [`partial_r2()`](https://omicseye.github.io/predlimma/reference/partial_r2.md).

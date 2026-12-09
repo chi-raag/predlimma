@@ -1,7 +1,7 @@
 # Check for unequal case/control variances before testing
 
 Pooled-variance tests
-([`pred_limma()`](https://chi-raag.github.io/predlimma/reference/pred_limma.md)
+([`pred_limma()`](https://omicseye.github.io/predlimma/reference/pred_limma.md)
 and limma) are anti-conservative when the smaller measured group is the
 more variable one. This diagnostic estimates one case/control variance
 ratio across features with
@@ -9,7 +9,7 @@ ratio across features with
 (`var.group` set to the disease column). It then reports the factor by
 which a pooled analysis understates the variance of the disease
 contrast; see
-[`understatement_factor()`](https://chi-raag.github.io/predlimma/reference/understatement_factor.md).
+[`understatement_factor()`](https://omicseye.github.io/predlimma/reference/understatement_factor.md).
 
 ## Usage
 
