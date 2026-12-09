@@ -7,5 +7,5 @@ bibentry(
   ),
   year     = "2026",
   note     = paste("R package version", meta$Version),
-  url      = "https://github.com/chi-raag/predlimma"
+  url      = "https://github.com/omicsEye/predlimma"
 )

@@ -11,9 +11,9 @@ Tests the disease or condition coefficient of each molecular feature (such as a 
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://chi-raag.github.io/predlimma/}
-  \item \url{https://github.com/chi-raag/predlimma}
-  \item Report bugs at \url{https://github.com/chi-raag/predlimma/issues}
+  \item \url{https://omicseye.github.io/predlimma/}
+  \item \url{https://github.com/omicsEye/predlimma}
+  \item Report bugs at \url{https://github.com/omicsEye/predlimma/issues}
 }
 
 }

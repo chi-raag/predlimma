@@ -12,8 +12,8 @@ authors:
     affiliation: The George Washington University
 version: 1.0.0
 license: MIT
-url: "https://chi-raag.github.io/predlimma/"
-repository-code: "https://github.com/chi-raag/predlimma"
+url: "https://omicseye.github.io/predlimma/"
+repository-code: "https://github.com/omicsEye/predlimma"
 keywords:
   - limma
   - empirical Bayes

@@ -1,8 +1,8 @@
 # predlimma
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/chi-raag/predlimma/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/chi-raag/predlimma/actions/workflows/R-CMD-check.yaml)
-[![pkgdown](https://github.com/chi-raag/predlimma/actions/workflows/pkgdown.yaml/badge.svg)](https://chi-raag.github.io/predlimma/)
+[![R-CMD-check](https://github.com/omicsEye/predlimma/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/omicsEye/predlimma/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/omicsEye/predlimma/actions/workflows/pkgdown.yaml/badge.svg)](https://omicseye.github.io/predlimma/)
 <!-- badges: end -->
 
 `predlimma` runs prediction-assisted, `limma`-moderated differential testing for
@@ -36,7 +36,7 @@ feature:
   (`limma` included).
 
 Full documentation and tutorials are hosted at
-<https://chi-raag.github.io/predlimma/>.
+<https://omicseye.github.io/predlimma/>.
 
 ## Installation
 
@@ -45,10 +45,10 @@ automatically):
 
 ```r
 # install.packages("pak")
-pak::pak("chi-raag/predlimma")
+pak::pak("omicsEye/predlimma")
 
 # or with remotes (requires limma installed):
-# remotes::install_github("chi-raag/predlimma")
+# remotes::install_github("omicsEye/predlimma")
 ```
 
 Or install precompiled binaries from R-universe:

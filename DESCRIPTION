@@ -15,8 +15,8 @@ Description: Tests the disease or condition coefficient of each molecular
     by source-cohort predictability, and a pre-analysis diagnostic checks for
     unequal group variances.
 License: MIT + file LICENSE
-URL: https://chi-raag.github.io/predlimma/, https://github.com/chi-raag/predlimma
-BugReports: https://github.com/chi-raag/predlimma/issues
+URL: https://omicseye.github.io/predlimma/, https://github.com/omicsEye/predlimma
+BugReports: https://github.com/omicsEye/predlimma/issues
 Depends:
     R (>= 4.1.0)
 Imports: 
